@@ -1,0 +1,18 @@
+# Priorities
+- Lexer
+    - Implement tokenization
+    - Possible support for type recognition for literals.
+- Parser
+    - Lay out functions for parsing as per `grammar.md`
+    - Symbol recognition
+    - Expr parsing
+    - Statement parsing
+    - Function definition parsing (Needs some more thought)
+- Interpreter
+    - Non-array/set Expr evaluation
+    - conditionals
+    - variable scopes
+    - map, fold, etc and other set/array functionality
+    - function definitions
+    - function calls.
+- Final testing
