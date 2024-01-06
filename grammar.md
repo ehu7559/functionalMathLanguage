@@ -38,6 +38,7 @@ BINARYOPERATOR: +
                 >=
                 <
                 <=
+                mod
 SINGLEOPERATOR: -
                 not
                 !
