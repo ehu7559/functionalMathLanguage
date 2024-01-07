@@ -23,6 +23,9 @@ acknowledge the existence of such absurd concepts as non-integer reals. Those
 who wish to use this language in such a blasphemous manner are free to do so
 provided they implement it themselves. 
 
+The suggested implementation is to use a string and handle it like a tuple of
+integers. While slow, this allows essentially arbitrary precision.
+
 ## Basic Operations
 
 ### Mathematical Operators:
