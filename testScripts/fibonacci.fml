@@ -1,0 +1,9 @@
+define add(x, y) : (int, int) -> int = x + y;
+
+define equals(x, y) : (int, int) -> bool = x == y;
+
+define minus(x, y) : (int, int) -> int = x - y;
+
+define fibonacci(x) : int -> int = x if x < 2 else add(fibonacci(minus(x, 1)), fibonacci(minus(x, 2)));
+
+let fib8 = fibonacci(a) where a = 8;
