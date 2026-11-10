@@ -7,3 +7,7 @@ define minus(x, y) : (int, int) -> int = x - y;
 define fibonacci(x) : int -> int = x if x < 2 else add(fibonacci(minus(x, 1)), fibonacci(minus(x, 2)));
 
 let fib8 = fibonacci(a) where a = 8;
+
+let fib5 = fibonacci(b) where b = add(4, 1);
+
+let fib3 = fib(a) * fib(b) where a = 1, b = 3;

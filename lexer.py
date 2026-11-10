@@ -1,72 +1,62 @@
-#Lexer for Functional Math Language
-WHITESPACE = " \n\t"
-DIGITS = "0123456789"
-HEXDIGITS = "0123456789abcdef"
-BINDIGITS = "01"
-ALPHABET = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
-VARCHARS = ALPHABET + DIGITS + "_"
+#Import the match/search capability from regular expression module
+from re import match as rematch
+
+FAIL_REASON = None
+PATTERNS = [ "\s+", #Match any whitespace
+        "[\(\)\[\]\{\},;:\\\.\|/]", #Easy single-character tokens
+        "-?0b[01]+", #Binary literal. This stops parsing if an invalid digit occurs, but that's funny so I'm keeping it.
+        "-?0x[0-9a-fA-F]+", #Hex literal
+        "-?\d+", #Decimal integer literal. As noted in the documentation, the language standard only recognizes integers.
+        "->", #Right-arrow.
+        "[<>!\+\*=\-]=?", #Things that can be suffixed with = (<, >, !, *, +, -)
+        "#[^\n]+$", #In-line comments. This goes until end of line.
+        "\"(\\\"|[^\"])*\"?", #Double-quoted strings. Does not accept unnecessary escape strings. If line ends before quotes closed, just goes to end of line.
+        "\'(\\\'|[^\'])*\'?", #Single-quoted strings. Does not accept unnecessary escape strings. If line ends before quotes closed, just goes to end of line.
+        "[A-Za-z0-9_]+" #Variable names, keywords, etc.
+    ]
+#TODO: Change reading to yield line by line as a memory optimization.
 def readFile(filepath: str):
     with open(filepath, "r") as f:
         return [l.strip() for l in f.readlines()]
 
-def tokenizeLine(line : str) -> list[str]:
+def tokenizeLine(line : str) -> list:
     linetokens = []
-    line = line.strip() #Redundant but not awful.
-    while line: 
-        tok, line = nextToken(line)
-        line = line.lstrip()
-        linetokens.append(tok)
+    while line:
+        toklen = nextToken(line)
+        if toklen is None: 
+            FAIL_REASON = f"Unrecognized token, char '{line}'"
+            print(f"DEBUG: {FAIL_REASON}")
+            return None #Errors out and returns None if unrecognized token found.
+        
+        tok = line[:toklen]
+        line = line[toklen:] #Remove token from line string
+        #Ignore whitespace tokens
+        if rematch("^\s+$", tok): continue
+        linetokens.append(tok) # Append token to list.
+        print(f"Token: {tok}")
     return linetokens
 
-def nextToken(line: str) ->tuple(str, str):
-    if len(line) == 0: raise Exception("LexError: Cannot Lex Token From Empty String")
-    #Simple Operators
-    if line[0] in "()[]}{+*/,;.|": return (line[0], line[1:])
-    if line[0] == "-":
-        #Escape case
-        if len(line) == 1 or line[1] not in "1234567890": return ("-", line[1:])
-        #Seek 
-        ptr = 1
-        while ptr < len(line)  and line[ptr] in "0123456789": ptr += 1
-        return (line[:ptr], line[ptr:])
-    #Digraph operators/comparators
-    if line[0] in "<>=!":
-        if line.startswith("<="): return ("<=", line[2:])
-        if line.startswith("=>"): return ("<=", line[2:])
-        if line.startswith("!="): return ("<=", line[2:])
-        if line.startswith("=="): return ("<=", line[2:])
-        if line[0] in "<=>":      return (line[0], line[1:])
-        raise Exception(f"LexError: Invalid Token '{line[0]}'") 
-    #Parse Hex
-    if line.startswith("0x"):
-        ptr = 2
-        while ptr < len(line) and line[ptr] in HEXDIGITS: ptr += 1
-        if ptr < 3: raise Exception(f"LexError: Invalid Hex at {line}")
-        return (line[:ptr], line[ptr:])
-    #Parse Binary
-    if line.startswith("0b"):
-        ptr = 2
-        while ptr < len(line) and line[ptr] in BINDIGITS: ptr += 1
-        if ptr < 3: raise Exception(f"LexError: Invalid Binary at {line}")
-        return (line[:ptr], line[ptr:])
-    #Parse Strings:
-    if line.startswith("\""):
-        ptr = 1
-        while ptr < len(line) and line[ptr] != "\"": ptr += 1
-        if ptr == len(line): raise Exception(f"LexError: Unclosed Quote at {line}")
-        ptr += 1
-        return (line[:ptr], line[ptr:])
-    
-    #Parse Symbols/Words
-    if line[0] in ALPHABET or line[0] == "_":
-        ptr = 1
-        while ptr < len(line) and line[ptr] in VARCHARS: ptr += 1
-        return (line[:ptr], line[ptr:])
-    #Catch/default case
-    raise Exception(f"LexError: Invalid character: {line[0]}")
+def nextToken(line : str) -> int:
+    '''
+    Given a line of text, returns the length of the next token.
+    Does not classify tokens.
+    If no valid token found, returns None (detect unrecognized token error.)
+    '''
+    for p in PATTERNS:
+        m = rematch(p, line)
+        if m: 
+            print(p)
+            return m.end()
+    return None
 
-def tokenizeFile(filepath):
-    toks = []
-    for l in readFile(filepath):
-        toks.extend(tokenizeLine(l))
-    return toks
+def tokenizeFile(filename : str):
+    '''
+    Given a filename, returns the list of tokens.
+    '''
+    lines = readFile(filename)
+    output = []
+    for l in lines:
+        ltoks = tokenizeLine(l)
+        if ltoks is None: return None #Consistent error handling without raising an exception. See FAIL_REASON.
+        output += ltoks
+    return output

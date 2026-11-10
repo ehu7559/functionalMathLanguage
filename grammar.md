@@ -14,17 +14,23 @@ STATEMENT:      define FUNCHEADER = EXPR
                 thus ASSIGNMENTS
 ARTICLE:        a
                 an
+    NOTE: Due to the complexity of the English language, articles are interchangeable.
 ASSIGNMENTS:    ASSIGNMENT , ASSIGNMENTS
                 ASSIGNMENT
 ASSIGNMENT:     SYM = EXPR
                 SYM = EXPR where ASSIGNMENTS
 EXPR:           ( EXPR )
+                if EXPR_bool then EXPR else EXPR
                 EXPR BINARYOPERATOR EXPR
-                UNARYOPERATOR EXPR
+                not EXPR
                 EXPR_array [ EXPR_int ]
                 [ ARRAYBUILDER ]
                 { SETBUILDER }
+                {OPTEXPR}
+                [OPTEXPR]
                 EXPR_func(OPTEXPRS)
+                LITERAL
+                SYMBOL
 OPTEXPR:        EXPR AUXEXPRS
                 ∅
 AUXEXPRS:       , EXPR AUXEXPRS
@@ -44,10 +50,9 @@ BINARYOPERATOR: +
                 <
                 <=
                 mod
-SINGLEOPERATOR: -
-                not
 
 FUNCHEADER:     SYMBOL(SYMBOLS) : TYPEHINT -> TYPEHINT
+                SYMBOL(SYMBOLS)
 TYPEHINT:       SYMBOL_class 
                 (SYMBOLS)
 SYMBOLS:        SYMBOL, SYMBOLS
